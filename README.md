@@ -4,6 +4,17 @@ This extension reads document formats: plain text (`.txt`, `.text`), Markdown (`
 
 The Flow.BI concept names are **allowed entity types**, not the entity names to search for in text. For example, if Flow.BI returns `Customer` and `Product`, the LLM may extract `Acme` as a `Customer` and `Widget A` as a `Product`. The resolver then looks for a graph node with the corresponding EKG label and matching value property, such as `(:Customer {name: "Acme"})`. A unique match receives the document `MENTIONS` edge directly. Extracted relationships can likewise connect the matched existing nodes.
 
+## Semantic model tags
+
+The bundled `concepts.sql` reads source concept names from
+`intf_automation.table_concepts`. It needs no generated model tag.
+When using a custom `--concept-sql` query over tagged semantic entities,
+keep the client, instance and snapshot predicates and use
+`tags::text[] && ARRAY['semantic-model','knowledge-graph']` for the
+model family. Return distinct concept names. This includes historical
+snapshots and matches each row once during migration. Refresh the upstream
+EKG with the updated `queries.ini` before ingesting documents.
+
 ## Setup
 
 Requires Python 3.10 or newer.
