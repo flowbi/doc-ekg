@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extend an EKG-generated graph with evidence from text and Office documents."""
+"""Flow.BI Document Loader extends a knowledge graph with evidence from text and Office documents."""
 import argparse
 import json
 import logging
@@ -19,7 +19,7 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("documents", nargs="+", type=Path,
                    help="TXT, Markdown-like, HTML, RTF, PDF, Word, PowerPoint files or directories")
-    p.add_argument("--ekg-path", type=Path, required=True, help="Path to checked-out flowbi/ekg")
+    p.add_argument("--graph-loader-path", "--ekg-path", dest="ekg_path", type=Path, required=True, help="Path to checked-out flowbi/graph-loader")
     p.add_argument("--concept-sql", type=Path, default=Path(__file__).with_name("concepts.sql"),
                    help="Override the concept query file")
     p.add_argument("--client-id", default=os.getenv("GSR_CLIENT_ID"))
@@ -28,7 +28,7 @@ def parser():
     p.add_argument("--target", choices=("neo4j", "neptune", "cosmos", "spanner", "gml", "graphml"),
                    default=os.getenv("EKG_GRAPH_TARGET", "neo4j"))
     p.add_argument("--target-options", type=Path, required=True,
-                   help="JSON object of EKG GraphTargetConfig options; keep credentials private")
+                   help="JSON object of Graph Loader GraphTargetConfig options; keep credentials private")
     p.add_argument("--existing-ids", type=Path,
                    help="Optional CSV fallback for nodes without a queryable value property")
     p.add_argument("--value-properties", type=Path,
@@ -48,6 +48,10 @@ def parser():
 
 
 def main(argv=None):
+    # Shared graph adapters still consume the legacy environment internally.
+    for key, value in list(os.environ.items()):
+        if key.startswith("GRAPH_LOADER_"):
+            os.environ["EKG_" + key[len("GRAPH_LOADER_"):]] = value
     args = parser().parse_args(argv)
     for value, label in ((args.client_id, "GSR_CLIENT_ID"), (args.instance_id, "GSR_INST_ID")):
         try:
@@ -56,7 +60,7 @@ def main(argv=None):
             raise ValueError(f"{label} must be a UUID") from exc
     ekg_path = args.ekg_path.resolve()
     if not (ekg_path / "graph" / "__init__.py").is_file():
-        raise ValueError("--ekg-path must point to the EKG repository root")
+        raise ValueError("--graph-loader-path must point to the Graph Loader repository root")
     sys.path.insert(0, str(ekg_path))
     from graph import GraphTargetConfig, create_graph_target
     from logging_ import configure_logging

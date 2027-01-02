@@ -1,4 +1,4 @@
-"""Write document evidence through EKG's existing graph target interface."""
+"""Write document evidence through Graph Loader's existing graph target interface."""
 import csv
 import hashlib
 import uuid
@@ -10,7 +10,7 @@ def digest(*parts: str) -> str:
 
 
 def concept_tag_id(name: str) -> str:
-    # Matches flowbi/ekg queries.ini's normalized concept_name -> md5(...)::uuid.
+    # Matches flowbi/graph-loader queries.ini's normalized concept_name -> md5(...)::uuid.
     normalized = "".join(c for c in name.lower().replace(" ", "_") if ord(c) < 128)
     return str(uuid.UUID(hashlib.md5(normalized.encode("utf-8")).hexdigest()))
 
